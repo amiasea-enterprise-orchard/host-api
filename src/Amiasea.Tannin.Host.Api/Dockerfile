@@ -26,7 +26,7 @@ RUN --mount=type=secret,id=codeartifact_token \
     dotnet restore \
       src/Amiasea.Tannin.Host.Api/Amiasea.Tannin.Host.Api.csproj \
       --configfile "$CONFIG" \
-      --configuration Release
+      -p:Configuration=Release
 
 COPY . .
 
