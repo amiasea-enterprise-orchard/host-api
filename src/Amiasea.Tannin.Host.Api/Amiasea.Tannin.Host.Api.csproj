@@ -20,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(Configuration)' == 'Release'">
-    <PackageReference Include="Amiasea.Tannin.Contract.Common" Version="1.0.5" />
-    <PackageReference Include="Amiasea.Tannin.Endpoint.Core" Version="1.0.0" />
+    <PackageReference Include="Amiasea.Tannin.Contract.Common" Version="1.0.6" />
+    <PackageReference Include="Amiasea.Tannin.Endpoint.Core" Version="1.0.4" />
   </ItemGroup>
 
   <Target Name="ExportGraphQLSchema" DependsOnTargets="Build">
