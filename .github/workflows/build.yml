@@ -41,6 +41,12 @@ jobs:
             --repository orchard \
             --region us-east-1
 
+      - name: Inspect workspace
+        run: |
+          pwd
+          ls -la
+          find . -name 'Amiasea.Tannin.Host.Api.csproj'
+
       - name: Build Host API
         run: |
           dotnet build \
