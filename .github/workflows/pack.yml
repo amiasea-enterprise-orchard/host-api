@@ -23,14 +23,14 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: graphql-schemas
-          path: host-api/src/Amiasea.Tannin.Api.Schemas/Schemas
+          path: src/Amiasea.Tannin.Api.Schemas/Schemas
 
       - name: Pack API schemas
         run: |
           version="${GITHUB_REF_NAME#v}"
 
           dotnet pack \
-            host-api/src/Amiasea.Tannin.Api.Schemas/Amiasea.Tannin.Api.Schemas.csproj \
+            src/Amiasea.Tannin.Api.Schemas/Amiasea.Tannin.Api.Schemas.csproj \
             --configuration Release \
             --output artifacts/packages \
             -p:PackageVersion="$version"
