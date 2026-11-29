@@ -41,22 +41,16 @@ jobs:
             --repository orchard \
             --region us-east-1
 
-      - name: Inspect workspace
-        run: |
-          pwd
-          ls -la
-          find . -name 'Amiasea.Tannin.Host.Api.csproj'
-
       - name: Build Host API
         run: |
           dotnet build \
-            host-api/src/Amiasea.Tannin.Host.Api/Amiasea.Tannin.Host.Api.csproj \
+            src/Amiasea.Tannin.Host.Api/Amiasea.Tannin.Host.Api.csproj \
             --configuration Release
 
       - name: Export GraphQL schemas
         shell: pwsh
         run: |
-          $config = Get-Content "host-api/src/Amiasea.Tannin.Host.Api/appsettings.json" -Raw |
+          $config = Get-Content "src/Amiasea.Tannin.Host.Api/appsettings.json" -Raw |
             ConvertFrom-Json
 
           foreach ($capability in $config.Capabilities.PSObject.Properties) {
@@ -71,16 +65,16 @@ jobs:
           }
 
           dotnet run `
-            --project host-api/src/Amiasea.Tannin.Host.Api `
+            --project src/Amiasea.Tannin.Host.Api `
             --configuration Release `
             --no-build `
             --no-launch-profile `
-            -- schema-export "host-api/src/Amiasea.Tannin.Api.Schemas/Schemas"
+            -- schema-export "src/Amiasea.Tannin.Api.Schemas/Schemas"
 
       - name: Validate GraphQL schemas
         shell: bash
         run: |
-          schema_dir="host-api/src/Amiasea.Tannin.Api.Schemas/Schemas"
+          schema_dir="src/Amiasea.Tannin.Api.Schemas/Schemas"
 
           if ! compgen -G "$schema_dir/*.graphql" > /dev/null; then
             echo "::error::No GraphQL schema files were generated."
