@@ -1,0 +1,27 @@
+﻿
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+
+    <PackageId>Amiasea.Tannin.Api.Schemas</PackageId>
+    <Title>Amiasea Tannin API Schemas</Title>
+    <Description>GraphQL schemas published by the Amiasea Tannin API.</Description>
+    <Authors>Amiasea</Authors>
+    <Company>Amiasea</Company>
+    <Product>Amiasea Tannin</Product>
+    <PackageTags>amiasea;tannin;graphql;schema</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/amiasea-enterprise-orchard/host-api</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="Schemas\*.graphql"
+          Pack="true"
+          PackagePath="contentFiles\any\any\Schemas\" />
+  </ItemGroup>
+
+</Project>

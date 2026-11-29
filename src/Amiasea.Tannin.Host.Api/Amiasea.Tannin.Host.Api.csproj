@@ -4,10 +4,29 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <GraphQLSchemaOutputDir Condition="'$(GraphQLSchemaOutputDir)' == ''">$(MSBuildProjectDirectory)\Schemas</GraphQLSchemaOutputDir>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.7.7" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="WolverineFx" Version="6.64.2" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.64.2" />
   </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <ProjectReference Include="..\..\..\contract\common\Amiasea.Tannin.Contract.Common\Amiasea.Tannin.Contract.Common.csproj" />
+    <ProjectReference Include="..\..\..\endpoint\core\src\Amiasea.Tannin.Endpoint.Core\Amiasea.Tannin.Endpoint.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Release'">
+    <PackageReference Include="Amiasea.Tannin.Contract.Common" Version="1.0.5" />
+    <PackageReference Include="Amiasea.Tannin.Endpoint.Core" Version="1.0.0" />
+  </ItemGroup>
+
+  <Target Name="ExportGraphQLSchema" DependsOnTargets="Build">
+    <MakeDir Directories="$(GraphQLSchemaOutputDir)" />
+    <Exec Command="dotnet run --no-build --no-launch-profile --project &quot;$(MSBuildProjectFullPath)&quot; --configuration $(Configuration) -- schema export --schema-name $(SchemaName) --output &quot;$(GraphQLSchemaOutputDir)\$(SchemaName).graphql&quot;" />
+  </Target>
 
 </Project>

@@ -1,0 +1,75 @@
+name: Schema Publish
+
+on:
+  workflow_call:
+    inputs:
+      codeartifact_nuget_url:
+        description: AWS CodeArtifact NuGet repository endpoint.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download NuGet package
+        uses: actions/download-artifact@v7
+        with:
+          name: nuget-package
+          path: artifacts/packages
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Validate CodeArtifact endpoint
+        id: endpoint
+        shell: bash
+        env:
+          NUGET_URL: ${{ inputs.codeartifact_nuget_url }}
+        run: |
+          if [[ ! "$NUGET_URL" =~ ^https://[^/]+/nuget/([a-z0-9][a-z0-9-]*)/v3/index\.json$ ]]; then
+            echo "::error::Invalid CodeArtifact NuGet endpoint."
+            exit 1
+          fi
+
+          echo "name=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: ${{ vars.ORCHARD_PUBLISHER_TAG_ROLE_ARN }}
+          aws-region: us-east-1
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+
+      - name: Configure CodeArtifact
+        run: |
+          aws codeartifact login \
+            --tool dotnet \
+            --domain "${{ vars.AWS_CODEARTIFACT_DOMAIN }}" \
+            --domain-owner "${{ vars.AWS_ACCOUNT_ID }}" \
+            --repository "${{ steps.endpoint.outputs.name }}" \
+            --region us-east-1
+
+      - name: Publish NuGet package
+        shell: bash
+        env:
+          NUGET_URL: ${{ inputs.codeartifact_nuget_url }}
+        run: |
+          shopt -s nullglob
+          packages=(artifacts/packages/*.nupkg)
+
+          if (( ${#packages[@]} == 0 )); then
+            echo "::error::No NuGet packages found."
+            exit 1
+          fi
+
+          dotnet nuget push "${packages[@]}" \
+            --source "$NUGET_URL" \
+            --skip-duplicate

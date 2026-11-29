@@ -1,41 +1,37 @@
+using Wolverine;
+using Amiasea.Tannin.Endpoint.Core;
+using Amiasea.Tannin.Contract.Common.Configuration;
+using Amiasea.Tannin.Host.Api.GraphQL;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+var capabilities = builder.Configuration
+    .GetSection("Capabilities")
+    .Get<CapabilityOptions>() ?? new();
+
+if (capabilities.Core)
+    builder.Services.AddCoreEndpoints(builder.Configuration);
+
+builder.Host.UseWolverine();
+
+builder.Services.AddSingleton<GraphQLSchemaExporter>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (args.Length > 0 && args[0] == "schema-export")
 {
-    app.MapOpenApi();
+    var outputDirectory = args.Length > 1
+        ? args[1]
+        : Path.Combine(AppContext.BaseDirectory, "Schemas");
+
+    var exporter = app.Services.GetRequiredService<GraphQLSchemaExporter>();
+
+    await exporter.ExportAsync(outputDirectory);
+
+    return;
 }
 
-app.UseHttpsRedirection();
+if (capabilities.Core)
+    app.MapCoreEndpoints();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
-
-app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+await app.RunWithGraphQLCommandsAsync(args);
